@@ -2,6 +2,21 @@
 const LOC="ar-DZ";
 (()=>{
 const D=Object.fromEntries(`MyWallet|محفظتي
+PIN must be 4 to 8 digits|يجب أن يتكون الرمز من 4 إلى 8 أرقام
+PINs do not match|الرمزان غير متطابقين
+PIN is too easy to guess|الرمز سهل التخمين
+PIN is set|تم تعيين الرمز
+PIN removed|تم حذف الرمز
+Wrong PIN|رمز خاطئ
+Passwords do not match|كلمتا المرور غير متطابقتين
+Password must be at least 8 characters|كلمة المرور 8 أحرف على الأقل
+Encryption is not available here|التشفير غير متاح هنا
+Could not encrypt|تعذّر التشفير
+Wrong password or damaged file|كلمة مرور خاطئة أو ملف تالف
+Appearance reset|تمت إعادة المظهر
+Your data was damaged and was restored from the last safe copy|كانت البيانات تالفة وتمت استعادتها من آخر نسخة سليمة
+Stored data could not be read. A rescue copy was kept on this device|تعذّرت قراءة البيانات المخزنة. تم الاحتفاظ بنسخة إنقاذ على هذا الجهاز
+invalid entries were skipped|إدخالات غير صالحة تم تجاهلها
 Balance|الرصيد
 Income|الدخل
 Expenses|المصروفات
@@ -478,6 +493,7 @@ Debt deleted|حُذف الدين
 Payment recorded|سُجّل السداد
 Receipt recorded|سُجّل الاستلام`.trim().split("\n").map(l=>{const i=l.indexOf("|");return[l.slice(0,i),l.slice(i+1)]}));
 const R=[
+[/^(\d+) invalid entries were skipped$/,m=>m[1]+" إدخالات غير صالحة تم تجاهلها"],
 [/^vs (.+)$/,m=>"مقارنة بـ \u2066"+m[1]+"\u2069"],
 [/^(\d+) selected$/,m=>m[1]+" محدد"],
 [/^(\d+) transactions · (.+) · net (.+)$/,m=>`${m[1]} معاملة · ${m[2]} · الصافي ${m[3]}`],
@@ -567,7 +583,7 @@ const greet=()=>{const h=new Date().getHours();
 greet();setInterval(greet,60000);window.greet=greet;
 window.countUps=()=>{
   ["dBal","dInc","dExp","dAvg"].forEach(id=>{
-    const e=$(id);if(!e)return;const f=e.textContent,m=/-?\d[\d,]*\.?\d*/.exec(f);if(!m)return;
+    const e=$(id);if(!e)return;if(typeof pf==="function"&&pf("numLoc")&&pf("numLoc")!=="en")return;const f=e.textContent,m=/-?\d[\d,]*\.?\d*/.exec(f);if(!m)return;
     const to=parseFloat(m[0].replace(/,/g,"")),from=e.__v??0;e.__v=to;
     if(from===to||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
     const dec=(m[0].split(".")[1]||"").length,com=m[0].includes(","),t0=performance.now();cancelAnimationFrame(e.__r);

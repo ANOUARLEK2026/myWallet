@@ -1,3 +1,11 @@
+# MyWallet v7 — security, customization, safer storage
+- **Safer storage:** saves are batched (faster) and flushed when the app goes to the background; a rolling last-good copy (`mywallet.v3.bak`) is kept; if stored data is ever unreadable it is preserved under `mywallet.v3.corrupt.<time>` and the last good copy is loaded instead of being overwritten. The daily snapshot now has its own key (smaller saves; old installs are moved automatically).
+- **PIN lock** (4–8 digits, salted PBKDF2-SHA256, lock-out after 5 wrong tries, optional shuffled keypad). Works in the app and the web version; fingerprint still works alongside it. More → Security.
+- **Encrypted backup** (AES-256-GCM, password-based). Restore asks for the password. Plain backups still work.
+- **Import safety:** backups and CSVs are validated (bad rows skipped and counted, duplicate ids fixed). CSV export neutralizes spreadsheet formulas (a leading `'`), and import removes it again.
+- **More → Advanced customization:** pure-black theme, any accent color, corner style, density, font, animations on/off, number style, currency label/position, visible tabs, hide balances on launch, settings search. Reset restores defaults without touching data.
+- Content-Security-Policy added (no external resources). Tests: `npm i && npm test`.
+
 # MyWallet — Debts v4 (history + new Debts UI)
 - **History** view in the Debts tab: every movement across all debts, grouped by month (new / paid totals), filters (all · new · payments · adjustments), tap a row to open the debt, **Share history**.
 - New summary card (net position + owe/owed bar), overdue warning, next due and monthly payments tiles.
