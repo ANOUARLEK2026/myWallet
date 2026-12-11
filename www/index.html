@@ -478,8 +478,6 @@ html[data-theme=dark] .hero .kpi{background:rgba(255,255,255,.07)}
       <div class="kpis">
         <div class="kpi k-g"><span class="ki">↓</span><div class="kt"><small>Income</small><b id="dInc">0</b><i id="dIncD"></i></div></div>
         <div class="kpi k-r"><span class="ki">↑</span><div class="kt"><small>Expenses</small><b id="dExp">0</b><i id="dExpD"></i></div></div>
-        <div class="kpi k-b"><span class="ki">٪</span><div class="kt"><small>Saving rate</small><b id="dRate">0%</b></div></div>
-        <div class="kpi k-p"><span class="ki">≈</span><div class="kt"><small>Avg / day</small><b id="dAvg">0</b></div></div>
       </div>
     </div>
     <div class="card" id="dRep" style="display:none"></div>
@@ -834,7 +832,6 @@ function renderDash(){
   if(ps){const[pi,pex]=totals(fetchTx(ps,pe));di=pct(inc,pi);de=pct(exp,pex);$("dCmp").textContent=`vs ${ps} → ${pe}`}else $("dCmp").textContent="";
   $("dBal").textContent=money(bal);$("dBal").style.color=bal<0?"var(--red)":"var(--strong)";
   $("dInc").textContent=short(inc);$("dExp").textContent=short(exp);$("dIncD").innerHTML=delta(di);$("dExpD").innerHTML=delta(de==null?null:-de).replace(/up|down/g,m=>m==="up"?"up":"down");
-  $("dRate").textContent=(inc?((bal/inc)*100).toFixed(0):0)+"%";$("dAvg").textContent=short(dailyAvg(rows,s,e));
   const over=[],[sp,pj]=projection(),tb=Object.values(S.budgets).reduce((a,b)=>a+(b>0?b:0),0);
   $("dAlerts").innerHTML=(over.length?over.map(([c,sp,b])=>`<div class="row-b" style="margin:6px 0"><span>⚠ ${esc(c)}</span><b class="down">${short(sp)} / ${short(b)}</b></div>`).join(""):`<div style="color:var(--green)">✓ All budgets on track</div>`)+
     `<div class="row-b" style="margin-top:8px;color:var(--muted);font-size:12.5px"><span>Projected spending this month</span><b style="color:${tb&&pj>tb?"var(--red)":"var(--strong)"}">${short(pj)}</b></div>`;
@@ -1972,7 +1969,11 @@ function reportText(R){
 }
 function reportHtml(R){
   const tr_=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;
-  return`<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير ${esc(R.title)}</title><style>body{font:14px/1.6 Arial,Tahoma,sans-serif;padding:20px;color:#0f172a;max-width:720px;margin:auto}h1{margin:0 0 4px}h2{margin:22px 0 8px;font-size:16px;border-bottom:2px solid #e2e8f0;padding-bottom:4px}table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px solid #e2e8f0}td:last-child{text-align:left;direction:ltr;font-weight:700}.k{display:flex;gap:10px;flex-wrap:wrap}.k div{flex:1;min-width:120px;background:#f1f5f9;border-radius:10px;padding:10px}.k small{display:block;color:#64748b}.k b{font-size:18px}</style></head><body>
+  return`<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير ${esc(R.title)}</title><style>body{font:14px/1.6 Arial,Tahoma,sans-serif;padding:20px;color:#0f172a;max-width:720px;margin:auto}h1{margin:0 0 4px}h2{margin:22px 0 8px;font-size:16px;border-bottom:2px solid #e2e8f0;padding-bottom:4px}table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px solid #e2e8f0}td:last-child{text-align:left;direction:ltr;font-weight:700}.k{display:flex;gap:10px;flex-wrap:wrap}.k div{flex:1;min-width:120px;background:#f1f5f9;border-radius:10px;padding:10px}.k small{display:block;color:#64748b}.k b{font-size:18px}
+/* ---- سحب الأشرطة الأفقية (الفترات/التبويبات/الفئات) بسلاسة داخل منطقة تمرير عمودية ---- */
+.pill-row,.chips,.fav-row,.acc-strip{touch-action:pan-x pan-y;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-behavior:auto}
+.pill-row>*,.chips>*,.fav-row>*,.acc-strip>*{-webkit-user-drag:none;user-select:none}
+</style></head><body>
   <h1>محفظتي — تقرير ${REP_TYPES.find(x=>x[0]===R.type)[1]}</h1><div style="color:#64748b">${esc(R.title)} (${R.s} → ${R.e})</div>
   <h2>الملخص</h2><div class="k"><div><small>الدخل</small><b>${money(R.inc)}</b></div><div><small>المصروفات</small><b>${money(R.exp)}</b></div><div><small>الصافي</small><b>${money(R.net)}</b></div><div><small>نسبة الادخار</small><b>${R.rate==null?"—":P(R.rate)}</b></div></div>
   ${R.cats.length?`<h2>المصروفات حسب الفئة</h2><table>${R.cats.map(([c,v])=>tr_(esc(tr(c)),`${money(v)} · ${P(v/R.exp*100)}`)).join("")}</table>`:""}
@@ -2625,6 +2626,43 @@ function uxSuccess(kind){
   FX.burst(x,y,kind==="Income"?["#34d399","#6ee7b7","#fbbf24","#4f7cff","#b196fb"]:["#fb7185","#fbbf24","#8b5cf6","#6aa8ff"],kind==="Income"?30:16);
 }
 
+
+/* سحب أفقي مضمون للأشرطة: يحسم الاتجاه مبكراً ويحرّك الشريط مباشرة بدل أن تلتقطه main عمودياً */
+(function hScroll(){
+  const SEL=".pill-row,.chips,.fav-row,.acc-strip";
+  let el=null,sx=0,sy=0,sl=0,mode=0,lastX=0,lastT=0,vx=0,swallow=0,raf=0;
+  document.addEventListener("touchstart",e=>{
+    const t=e.target.closest&&e.target.closest(SEL);
+    if(!t||e.touches.length!==1||t.scrollWidth<=t.clientWidth+2){el=null;return}
+    cancelAnimationFrame(raf);
+    el=t;mode=0;sx=lastX=e.touches[0].clientX;sy=e.touches[0].clientY;sl=t.scrollLeft;lastT=e.timeStamp;vx=0;
+  },{passive:true,capture:true});
+  document.addEventListener("touchmove",e=>{
+    if(!el)return;
+    const x=e.touches[0].clientX,y=e.touches[0].clientY,dx=x-sx,dy=y-sy;
+    if(!mode){
+      if(Math.abs(dx)<4&&Math.abs(dy)<4)return;
+      mode=Math.abs(dx)>=Math.abs(dy)*0.6?1:2;   // أفقي بتسامح مع الميل الخفيف
+    }
+    if(mode!==1)return;
+    if(e.cancelable)e.preventDefault();
+    el.scrollLeft=sl-dx;
+    const dt=e.timeStamp-lastT;if(dt>0)vx=(lastX-x)/dt;lastX=x;lastT=e.timeStamp;
+    swallow=Date.now()+350;
+  },{passive:false,capture:true});
+  function end(){
+    if(el&&mode===1&&Math.abs(vx)>0.3){            // زخم بسيط بعد رفع الإصبع
+      const t=el;let v=vx*16;
+      const step=()=>{t.scrollLeft+=v;v*=0.93;if(Math.abs(v)>0.5)raf=requestAnimationFrame(step)};
+      raf=requestAnimationFrame(step);
+    }
+    el=null;mode=0;
+  }
+  document.addEventListener("touchend",end,{passive:true,capture:true});
+  document.addEventListener("touchcancel",end,{passive:true,capture:true});
+  // منع نقرة عرضية بعد السحب
+  document.addEventListener("click",e=>{if(Date.now()<swallow&&e.target.closest&&e.target.closest(SEL)){e.stopPropagation();e.preventDefault()}},true);
+})();
 </script>
 </body>
 </html>
